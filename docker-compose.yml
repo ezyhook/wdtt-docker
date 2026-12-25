@@ -1,0 +1,26 @@
+services:
+  wdtt:
+    build: .
+    image: wdtt-server:local
+    container_name: wdtt
+    restart: unless-stopped
+    cap_add:
+      - NET_ADMIN
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    sysctls:
+      - net.ipv4.ip_forward=1
+    ports:
+      - "56000:56000/udp"
+    environment:
+      WDTT_PASSWORD: "${WDTT_PASSWORD:-}"   # пусто = сгенерировать и сохранить в ./data
+      PUBLIC_IP: "${PUBLIC_IP:-}"           # пусто = определить автоматически
+      VK_HASH: "${VK_HASH:-}"               # хеш из vk.com/call/join/<hash>, только для вывода ссылки
+      TG_BOT_TOKEN: "${TG_BOT_TOKEN:-}"     # опционально: Telegram-бот управления паролями
+      TG_ADMIN_ID: "${TG_ADMIN_ID:-}"
+    volumes:
+      - ./data:/etc/wdtt
+    logging:
+      options:
+        max-size: "10m"
+        max-file: "3"
